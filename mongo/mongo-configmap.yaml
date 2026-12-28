@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mongo-configmap
+  namespace: mongo
+  labels:
+    app: mongo
+data:
+  db-url: mongo-db-service

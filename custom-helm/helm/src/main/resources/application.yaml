@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: helm
+
+app_name: "Frontend"
