@@ -1,0 +1,51 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: test-app
+
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+
+  generators:
+    - matrix:
+      generators:
+        -list:
+          elements:
+            - cluster: in-cluster 
+              server: https://kubernetes.default.svc
+      
+        -list:
+          elements:
+            - app: frontend
+              chartPath: custom-helm/fro-bac-depl/frontend
+              namespace: stage
+            - app: backend
+              chartPath: custom-helm/fro-bac-depl/backend
+              namespace: stage
+  
+  template:
+    metadata:
+      name: "stage-{{.app}}"
+    
+    spec:
+      project: default 
+      
+      source:
+        repoURL: https://github.com/abhi10601060/kube-test.git
+        targetRevision: master
+        path: "{{.chartPath}}"
+        helm:
+          releaseName: "{{.app}}"
+
+      destination:
+        name: "{{.cluster}}"
+        namespace: "{{.namespace}}"
+
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+
